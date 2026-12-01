@@ -417,6 +417,13 @@ details.math summary{color:var(--pine)}
 .sdot.on{background:var(--pine);border-color:var(--pine);color:var(--pine-ink)}.sdot svg{width:16px;height:16px}
 .setup-list .st{flex:1;font-weight:600}.setup-list .sgo{color:var(--pine);font-weight:700;font-size:.92rem}
 .setup-nav{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+
+details.fold{border:1px solid var(--line);border-radius:12px}
+details.fold>summary{list-style:none;cursor:pointer;padding:14px 16px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:"▼";font-size:.75rem;color:var(--muted)}
+details.fold[open]>summary::after{content:"▲"}
+.fold-in{display:flex;flex-direction:column;gap:14px;padding:0 16px 16px}
 /* slide-out job timer panel */
 #tp-scrim{position:fixed;inset:0;background:rgba(8,12,10,.5);z-index:34;opacity:0;pointer-events:none;transition:opacity .28s ease}
 #tp-scrim.on{pointer-events:auto}
@@ -1718,12 +1725,16 @@ function rSec(){
     ${f('br-due','dueDays','Days to pay','14','number')}`})()}
   </section>`,
   texts:`<section class="card" aria-labelledby="h-texts"><h3 id="h-texts">Text messages</h3>
-    <p class="hint">One-tap texts open Messages on your phone with these filled in. You can change the words. Fill-ins: {first} {name} {day} {service} {min} {owner} {biz}</p>
+    <p class="hint">One-tap texts open Messages on your phone with these filled in. You can change the words.</p>
+    <details class="fold"><summary>Edit the ${Object.keys(DEFAULT_TEXTS).length} text messages</summary><div class="fold-in"><p class="hint">Fill-ins: {first} {name} {day} {service} {min} {owner} {biz}</p>
     ${Object.keys(DEFAULT_TEXTS).map(k=>`<label class="f" for="tx-${k}"><span>${TEXT_LABELS[k]}</span><textarea id="tx-${k}" data-text-tpl="${k}" style="font-family:var(--body);font-size:.95rem;min-height:70px">${esc(textTpl(k))}</textarea></label>`).join('')}
+  </div></details>
   </section>`,
   checks:`<section class="card" aria-labelledby="h-checks"><h3 id="h-checks">Checklists</h3>
     <p class="hint">Shown on the Today screen for each job. One item per line. Starting lists are suggestions; change them to how you work.</p>
+    <details class="fold"><summary>Edit checklists for ${jobTypes().length} job types</summary><div class="fold-in">
     ${jobTypes().map(t=>`<label class="f" for="ck-${esc(t).replace(/[^a-z0-9]/gi,'')}"><span>${esc(t)}</span><textarea id="ck-${esc(t).replace(/[^a-z0-9]/gi,'')}" data-checklist-type="${esc(t)}" style="font-family:var(--body);font-size:.95rem;min-height:${((S.checklists||{})[t]||[]).length?90:44}px" placeholder="No checklist">${esc(((S.checklists||{})[t]||[]).join('\n'))}</textarea></label>`).join('')}
+  </div></details>
   </section>`,
   tiers:`<section class="card" aria-labelledby="h-tiers"><h3 id="h-tiers">Standard prices</h3>
     <p class="hint">Flat rates you charge, like small, medium and large. Picking one on a quote fills in the price and usual hours, and the quote still shows whether it pays after drive time.</p>
