@@ -735,7 +735,6 @@ function render(){
   if(view==='quote')updateResult();
   const mn=$('#main');if(mn)mn.scrollTop=prevScroll;
   if(sheet)renderSheet();
-  renderTP();
 }
 
 
@@ -1953,7 +1952,7 @@ const ACTIONS={
     save();closeSheet();render();toast('Saved '+(c.name||'customer'))},
   quoteCust(){const c=custById(sheet.id);closeSheet();S.draft=newDraft();S.draft.custMode='saved';save();location.hash='#quote';setTimeout(()=>{const sel=$('#q-cust');if(sel){sel.value=c.id;sel.dispatchEvent(new Event('change',{bubbles:true}))}},50)},
   delCust(){if(!sheet.armed){sheet.armed=true;renderSheet();return}const i=S.customers.findIndex(c=>c.id===sheet.id);const [c]=S.customers.splice(i,1);closeSheet();save();render();toast('Deleted '+(c.name||'customer'),()=>{S.customers.splice(i,0,c);save();render()})},
-  startTimer(b,id){S.jobs.forEach(j=>{if(j.timerStart&&j.id!==id){j.timerHours=n(j.timerHours)+(Date.now()-new Date(j.timerStart))/3600000;j.timerStart=null}});const j=S.jobs.find(x=>x.id===id);j.timerStart=new Date().toISOString();justFinished=null;S.ui=S.ui||{};S.ui.tpHidden=false;save();render();toast('Timer started')},
+  startTimer(b,id){S.jobs.forEach(j=>{if(j.timerStart&&j.id!==id){j.timerHours=n(j.timerHours)+(Date.now()-new Date(j.timerStart))/3600000;j.timerStart=null}});const j=S.jobs.find(x=>x.id===id);j.timerStart=new Date().toISOString();justFinished=null;save();render();toast('Timer started')},
   stopTimer(b,id){const j=S.jobs.find(x=>x.id===id);if(!j||!j.timerStart)return;j.timerHours=n(j.timerHours)+(Date.now()-new Date(j.timerStart))/3600000;j.timerStart=null;save();render();toast('Stopped at '+hrs(Math.round(j.timerHours*100)/100)+'. Mark the job done to use it.')},
   rainDay(b){const day=b.dataset.day,to=nextWorkday(day);const moved=dayJobs(day).filter(j=>j.status==='booked');const base=dayJobs(to).length;const prev=moved.map(j=>[j,j.date,j.order]);moved.forEach((j,i)=>{j.date=to;j.order=base+i});save();render();
     toast('Moved '+moved.length+' job'+(moved.length===1?'':'s')+' to '+shortDate(to),()=>{prev.forEach(([j,d,o])=>{j.date=d;j.order=o});save();render()})},
