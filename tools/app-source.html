@@ -406,6 +406,17 @@ details.math summary{color:var(--pine)}
 .pf{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .pf-row{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border-top:1px solid var(--line);font-size:.95rem}
 .pf-row:first-child{border-top:0}.pf-row span{color:var(--muted)}.pf-row b{text-align:right}.pf-row b.miss{color:var(--muted);font-weight:500;font-style:italic}
+
+.setup-card header{display:flex;justify-content:space-between;align-items:baseline}
+.setup-pct{font-family:var(--display);font-stretch:112%;font-weight:720;font-size:1.6rem}
+.setup-meter{height:8px}
+.setup-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.setup-list li{border-top:1px solid var(--line)}.setup-list li:first-child{border-top:0}
+.setup-list button{width:100%;display:flex;align-items:center;gap:12px;background:none;border:0;padding:12px 0;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
+.sdot{width:30px;height:30px;flex:none;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:.85rem;color:var(--muted)}
+.sdot.on{background:var(--pine);border-color:var(--pine);color:var(--pine-ink)}.sdot svg{width:16px;height:16px}
+.setup-list .st{flex:1;font-weight:600}.setup-list .sgo{color:var(--pine);font-weight:700;font-size:.92rem}
+.setup-nav{display:grid;grid-template-columns:1fr 2fr;gap:10px}
 /* slide-out job timer panel */
 #tp-scrim{position:fixed;inset:0;background:rgba(8,12,10,.5);z-index:34;opacity:0;pointer-events:none;transition:opacity .28s ease}
 #tp-scrim.on{pointer-events:auto}
@@ -695,12 +706,12 @@ function render(){
   const app=$('#app');
   const prevScroll=resetScroll?0:(($('#main')||{}).scrollTop||0);resetScroll=false;
   if(!S||!S.account){renderOnboarding();return}
-  const titles={today:'Today',quote:'Quote',jobs:'Jobs',clients:'Customers',money:'Money',dashboard:'Insights',rates:'Rates'};
+  const titles={today:'Today',quote:'Quote',jobs:'Jobs',clients:'Customers',money:'Money',dashboard:'Insights',rates:'Settings',setup:'Set up'};
   app.innerHTML=`
   <header class="top"><div class="wrap">
     <div class="brand">${ICON.logo}<span>${esc(S.account.bizName||'Jobwise')}</span></div>
     <span class="acct">${isBiz()?'Small business':'Individual'}</span>
-    <a href="#rates" class="gear" aria-label="Rates and setup" ${view==='rates'?'aria-current="page"':''}>${ICON.rates}</a>
+    <a href="#rates" class="gear" aria-label="Settings" ${view==='rates'||view==='setup'?'aria-current="page"':''}>${ICON.rates}</a>
   </div></header>
   <main id="main"><div class="wrap"><div class="view" id="view"></div></div></main>
   ${view==='quote'?'<div class="vbar"><div class="wrap" id="vbar"></div></div>':''}
@@ -712,10 +723,11 @@ function render(){
   if(S.sample)top+=`<div class="banner"><span>You're looking at sample data.</span><button data-act="startFresh">Set up my own business</button></div>`;
   const running=S.jobs.find(j=>j.timerStart);
   if(running)top+=`<div class="banner" style="background:var(--good-bg);color:var(--good)"><span>Timer running · <b>${esc(running.client||'Job')}</b> · <span class="num" data-timer="${running.id}">${fmtElapsed(running)}</span></span><button data-act="stopTimer" data-id="${running.id}">Stop</button></div>`;
+  if(view==='today'&&!S.sample&&setupPct()<100&&!((S.ui||{}).setupNag&&(S.ui.setupNag>daysAgo(7))))top+=`<div class="banner"><span>Your quotes still use some guessed numbers. Business setup is ${setupPct()}% done.</span><span style="display:flex;gap:14px"><button data-act="setupGo" data-i="${Math.max(0,SETUP_STEPS.findIndex(x=>!setupDone()[x.k]))}">Finish setup</button><button data-act="setupLater">Later</button></span></div>`;
   if(view==='jobs'){const due=maintList().filter(m=>m.state==='due');if(due.length)top+=`<div class="banner"><span>Maintenance due: ${due.map(m=>esc(m.e.name)+' ('+esc(m.e.serviceTask||'service')+')').join(', ')}</span><button onclick="location.hash='#dashboard'">See</button></div>`}
   if(!S.sample&&S.jobs.length>=3&&(!S.lastBackup||S.lastBackup<daysAgo(7)))top+=`<div class="banner"><span>${S.lastBackup?'Your last backup was '+shortDate(S.lastBackup)+'.':'You haven\'t saved a backup yet.'} Keep one on your phone in case the app clears its data.</span><button data-act="saveFile">Save backup file</button></div>`;
   if(!canSave)top+=`<div class="banner"><span>This browser isn't saving data. Use Rates → Copy backup before you close it.</span></div>`;
-  v.innerHTML=top+({today:vToday,quote:vQuote,jobs:vJobs,clients:vClients,money:vMoney,dashboard:vDash,rates:vRates}[view])();
+  v.innerHTML=top+({today:vToday,quote:vQuote,jobs:vJobs,clients:vClients,money:vMoney,dashboard:vDash,rates:vRates,setup:vSetup}[view])();
   if(swipeAnim){v.classList.add(swipeAnim);swipeAnim=null}
   if(view==='quote')updateResult();
   const mn=$('#main');if(mn)mn.scrollTop=prevScroll;
@@ -1635,11 +1647,11 @@ function rateField(id,key,label,opts){
   const inp=`<input id="${id}" type="number" inputmode="decimal" min="0" step="${opts.step||'any'}" data-r="${key}" value="${esc(S.rates[key])}">`;
   return `<label class="f" for="${id}"><span>${label}${opts.guess?'<span class="tag">guess</span>':''}</span>${opts.money?`<div class="money">${inp}</div>`:inp}</label>`;
 }
-function vRates(){
+function rSec(){
   const r=S.rates;
   const ohr=n(r.monthHours)>0?n(r.overhead)/n(r.monthHours):0;
-  return `<div><h2>Rates &amp; setup</h2><p class="hint">These numbers drive every quote. Items marked <span class="tag" style="margin:0">guess</span> are starting estimates. Change them to match your business.</p></div>
-  <section class="card" aria-labelledby="h-acct"><h3 id="h-acct">Account</h3>
+  return {
+  acct:`<section class="card" aria-labelledby="h-acct"><h3 id="h-acct">Account</h3>
     <div class="seg" role="group" aria-label="Account type"><button data-act="setType" data-t="individual" aria-pressed="${!isBiz()}">Individual</button><button data-act="setType" data-t="business" aria-pressed="${isBiz()}">Small business</button></div>
     <p class="hint">${isBiz()?'Small business: set up your crew, pick who goes on each job, and pay rates are tracked per person.':'Individual: it\'s you, plus an occasional helper at one hourly rate.'}</p>
     <label class="f" for="r-ind"><span>Industry</span><select id="r-ind" data-act-change="industry">${Object.entries(INDUSTRIES).map(([k,o])=>`<option value="${k}" ${k===(S.account.industry||'landscaping')?'selected':''}>${o.label}</option>`).join('')}</select></label>
@@ -1648,8 +1660,8 @@ function vRates(){
       <label class="f" for="r-name"><span>Your name</span><input id="r-name" type="text" data-a="ownerName" value="${esc(S.account.ownerName)}"></label>
       <label class="f" for="r-biz"><span>Business name</span><input id="r-biz" type="text" data-a="bizName" value="${esc(S.account.bizName)}"></label>
     </div>
-  </section>
-  ${isBiz()?`<section class="card" aria-labelledby="h-crew"><header><h3 id="h-crew">Crew</h3><span class="hint">${S.crew.length} people</span></header>
+  </section>`,
+  crew:isBiz()?`<section class="card" aria-labelledby="h-crew"><header><h3 id="h-crew">Crew</h3><span class="hint">${S.crew.length} people</span></header>
     <p class="hint">Owners' rate is the pay you want for your own time. Crew rate is what you pay per hour. Each person gets their own login in the real app.</p>
     ${S.crew.map(c=>`<div class="crewrow">
       <label class="f" for="c-n-${c.id}"><span>Name</span><input id="c-n-${c.id}" type="text" data-crew="${c.id}" data-cf="name" value="${esc(c.name)}"></label>
@@ -1658,8 +1670,8 @@ function vRates(){
       <button class="x" data-act="delCrew" data-id="${c.id}" aria-label="Remove ${esc(c.name)}">✕</button>
     </div>`).join('')}
     <button class="btn small ghost" data-act="addCrew">Add a person</button>
-  </section>`:''}
-  <section class="card" aria-labelledby="h-pay"><h3 id="h-pay">Pay &amp; profit target</h3>
+  </section>`:'',
+  pay:`<section class="card" aria-labelledby="h-pay"><h3 id="h-pay">Pay &amp; profit target</h3>
     <div class="row">
       ${isBiz()?'':rateField('r-own','ownerRate','Your pay per hour',{money:1,guess:1})}
       ${isBiz()?'':rateField('r-help','helperRate','Helper pay per hour',{money:1,guess:1})}
@@ -1667,34 +1679,34 @@ function vRates(){
       ${rateField('r-target','target','Target profit margin %',{guess:1})}
     </div>
     <label style="display:flex;gap:10px;align-items:flex-start;font-size:.95rem"><input type="checkbox" id="r-count" data-act="toggleCount" ${r.countOwner?'checked':''} style="width:20px;height:20px;margin-top:2px;flex:none"><span>Count ${isBiz()?'owners\'':'my'} time as a cost. <span class="hint">Recommended. Profit then means money on top of fair pay for your hours.</span></span></label>
-  </section>
-  <section class="card" aria-labelledby="h-route"><h3 id="h-route">Trip from home</h3>
+  </section>`,
+  route:`<section class="card" aria-labelledby="h-route"><h3 id="h-route">Trip from home</h3>
     <p class="hint">The drive from home or your shop to the first job, plus the drive back home from the last one. It's split across that day's jobs, so a far-off first stop isn't blamed for your commute.</p>
     <p class="hint">Enter the drive from home on each job. The First stop's drive counts going out and the Last stop's coming back.</p>
     <label style="display:flex;gap:10px;align-items:flex-start;font-size:.95rem"><input type="checkbox" data-act="toggleRoute" ${r.planRoute?'checked':''} style="width:20px;height:20px;margin-top:2px;flex:none"><span>Plan the order of stops in Jobs. <span class="hint">Off by default. If you know your routes by heart, leave it off. Costs still count the drive from home using the order you booked jobs in.</span></span></label>
     <div class="row">${rateField('r-jpd','jobsPerDay','Jobs on a typical day <small>(used before a job has a day)</small>',{guess:1,step:1})}</div>
-  </section>
-  <section class="card" aria-labelledby="h-truck"><h3 id="h-truck">Vehicle</h3>
+  </section>`,
+  truck:`<section class="card" aria-labelledby="h-truck"><h3 id="h-truck">Vehicle</h3>
     ${(()=>{const g=gasInfo();return `<div class="kv" style="grid-template-columns:1fr"><div><b class="num">${m2(g.price)}<small style="font-family:var(--body);font-size:.85rem"> per gallon</small></b><small><b style="display:inline;font-family:var(--body);font-size:.85rem">${esc(g.label)}.</b> ${esc(g.detail)}</small></div></div>`})()}
     <div class="seg" role="group" aria-label="Gas price source"><button data-act="fuelMode" data-k="auto" aria-pressed="${S.rates.fuelMode!=='manual'}">Automatic</button><button data-act="fuelMode" data-k="manual" aria-pressed="${S.rates.fuelMode==='manual'}">Set my own</button></div>
     ${S.rates.fuelMode==='manual'?rateField('r-fuel','fuelPrice','Gas price per gallon',{money:1}):`<label class="f" for="r-region"><span>Your area</span><select id="r-region" data-r-region="1">${Object.keys(GAS.prices).map(k=>`<option ${k===(S.rates.gasRegion||'U.S. average')?'selected':''}>${esc(k)}</option>`).join('')}</select></label>
     <p class="hint">Automatic uses your fuel receipts when you log fuel with gallons in Money. Otherwise it uses the government's weekly average for your area.</p>`}
     <div class="row">${rateField('r-mpg','mpg','Vehicle MPG <small>(loaded)</small>',{guess:1})}</div>
-  </section>
-  <section class="card" aria-labelledby="h-irs"><h3 id="h-irs">Tax mileage rate</h3>
+  </section>`,
+  irs:`<section class="card" aria-labelledby="h-irs"><h3 id="h-irs">Tax mileage rate</h3>
     <div class="row">${(()=>{if(S.rates.irsRate==null)S.rates.irsRate=0.725;return rateField('r-irs','irsRate','IRS rate per mile, $',{step:'0.005'})})()}</div>
     <p class="hint">72.5¢ is the IRS business rate for 2026. Update it when the IRS sets a new one.</p>
-  </section>
-  <section class="card" aria-labelledby="h-oh"><h3 id="h-oh">Overhead</h3>
+  </section>`,
+  oh:`<section class="card" aria-labelledby="h-oh"><h3 id="h-oh">Overhead</h3>
     <p class="hint">Bills you pay no matter what: insurance, vehicle payment, phone, storage, software.</p>
     <div class="row">${rateField('r-oh','overhead','Per month',{money:1,guess:1})}${rateField('r-mh','monthHours','Work hours per month',{guess:1})}</div>
     <p class="hint">Adds <b class="num" id="ohr">${m2(ohr)}</b> to every hour on a job.</p>
-  </section>
-  <section class="card" aria-labelledby="h-look"><h3 id="h-look">Look</h3>
+  </section>`,
+  look:`<section class="card" aria-labelledby="h-look"><h3 id="h-look">Look</h3>
     <div class="seg" role="group" aria-label="Light or dark">${[['auto','Match phone'],['light','Daylight'],['dark','Evening']].map(([k,l])=>`<button data-act="setTheme" data-t="${k}" aria-pressed="${((S.ui&&S.ui.theme)||'auto')===k}">${l}</button>`).join('')}</div>
     <p class="hint">Daylight is easiest to read outside in the sun. Evening is softer at night.</p>
-  </section>
-  <section class="card" aria-labelledby="h-brand"><h3 id="h-brand">Estimates &amp; invoices</h3>
+  </section>`,
+  brand:`<section class="card" aria-labelledby="h-brand"><h3 id="h-brand">Estimates &amp; invoices</h3>
     <p class="hint">Your logo and details on the PDFs you send. Saved on this phone only.</p>
     ${(()=>{const b=brand();const f=(id,k,l,ph,type)=>`<label class="f" for="${id}"><span>${l}</span><input id="${id}" type="${type||'text'}" data-brand="${k}" value="${esc(b[k]==null?'':b[k])}" placeholder="${ph||''}"></label>`;
     return `<div style="display:flex;gap:12px;align-items:center">${b.logo?`<img src="${b.logo}" alt="Your logo" style="max-width:120px;max-height:64px;background:#fff;border-radius:8px;padding:4px;border:1px solid var(--line)">`:''}<label class="btn small ghost" for="logo-file" style="cursor:pointer">${b.logo?'Change logo':'Add your logo'}</label><input id="logo-file" type="file" accept="image/*" hidden>${b.logo?'<button class="btn small ghost" data-act="logoClear">Remove</button>':''}</div>
@@ -1704,16 +1716,16 @@ function vRates(){
     <label class="f" for="br-est"><span>Estimate terms</span><textarea id="br-est" data-brand="estTerms" style="font-family:var(--body);font-size:.95rem;min-height:56px">${esc(b.estTerms)}</textarea></label>
     <label class="f" for="br-inv"><span>How to pay you <small>(printed on invoices)</small></span><textarea id="br-inv" data-brand="invTerms" style="font-family:var(--body);font-size:.95rem;min-height:56px" placeholder="e.g. Cash, check to Smith Lawn, or Zelle 555-123-4567">${esc(b.invTerms)}</textarea></label>
     ${f('br-due','dueDays','Days to pay','14','number')}`})()}
-  </section>
-  <section class="card" aria-labelledby="h-texts"><h3 id="h-texts">Text messages</h3>
+  </section>`,
+  texts:`<section class="card" aria-labelledby="h-texts"><h3 id="h-texts">Text messages</h3>
     <p class="hint">One-tap texts open Messages on your phone with these filled in. You can change the words. Fill-ins: {first} {name} {day} {service} {min} {owner} {biz}</p>
     ${Object.keys(DEFAULT_TEXTS).map(k=>`<label class="f" for="tx-${k}"><span>${TEXT_LABELS[k]}</span><textarea id="tx-${k}" data-text-tpl="${k}" style="font-family:var(--body);font-size:.95rem;min-height:70px">${esc(textTpl(k))}</textarea></label>`).join('')}
-  </section>
-  <section class="card" aria-labelledby="h-checks"><h3 id="h-checks">Checklists</h3>
+  </section>`,
+  checks:`<section class="card" aria-labelledby="h-checks"><h3 id="h-checks">Checklists</h3>
     <p class="hint">Shown on the Today screen for each job. One item per line. Starting lists are suggestions; change them to how you work.</p>
     ${jobTypes().map(t=>`<label class="f" for="ck-${esc(t).replace(/[^a-z0-9]/gi,'')}"><span>${esc(t)}</span><textarea id="ck-${esc(t).replace(/[^a-z0-9]/gi,'')}" data-checklist-type="${esc(t)}" style="font-family:var(--body);font-size:.95rem;min-height:${((S.checklists||{})[t]||[]).length?90:44}px" placeholder="No checklist">${esc(((S.checklists||{})[t]||[]).join('\n'))}</textarea></label>`).join('')}
-  </section>
-  <section class="card" aria-labelledby="h-tiers"><h3 id="h-tiers">Standard prices</h3>
+  </section>`,
+  tiers:`<section class="card" aria-labelledby="h-tiers"><h3 id="h-tiers">Standard prices</h3>
     <p class="hint">Flat rates you charge, like small, medium and large. Picking one on a quote fills in the price and usual hours, and the quote still shows whether it pays after drive time.</p>
     ${Object.entries(S.priceTiers||{}).map(([type,arr])=>`<div class="month" style="padding-top:4px"><span>${esc(type)}</span></div>${arr.map(t=>`<div class="crewrow" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.9fr) 36px">
       <label class="f" for="t-n-${t.id}"><span>Size / name</span><input id="t-n-${t.id}" type="text" data-tier-type="${esc(type)}" data-tier-id="${t.id}" data-tf="name" value="${esc(t.name)}"></label>
@@ -1721,8 +1733,8 @@ function vRates(){
       <label class="f" for="t-h-${t.id}"><span>Usual hrs<span class="tag">guess</span></span><input id="t-h-${t.id}" type="number" inputmode="decimal" min="0" step="0.25" data-tier-type="${esc(type)}" data-tier-id="${t.id}" data-tf="hours" value="${esc(t.hours||'')}"></label>
       <button class="x" data-act="delTier" data-t="${esc(type)}" data-id="${t.id}" aria-label="Remove ${esc(t.name)}">✕</button></div>`).join('')}`).join('')||'<p class="empty" style="padding:6px">No standard prices yet.</p>'}
     <div class="row" style="align-items:end"><label class="f" for="tier-type"><span>Add a price for</span><select id="tier-type">${jobTypes().map(t=>`<option>${esc(t)}</option>`).join('')}</select></label><button class="btn small ghost" data-act="addTier" style="height:46px">Add price</button></div>
-  </section>
-  <section class="card" aria-labelledby="h-eq"><h3 id="h-eq">Equipment</h3>
+  </section>`,
+  eq:`<section class="card" aria-labelledby="h-eq"><h3 id="h-eq">Equipment</h3>
     <p class="hint">Cost per hour of use: fuel, parts, repairs, and saving up to replace it.</p>
     ${S.equipment.map(e=>`<div class="crewrow" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr) 36px">
       <label class="f" for="q-n-${e.id}"><span>Name</span><input id="q-n-${e.id}" type="text" data-eq="${e.id}" data-ef="name" value="${esc(e.name)}"></label>
@@ -1732,8 +1744,8 @@ function vRates(){
       <label class="f" for="q-se-${e.id}"><span>Service every (hrs)</span><input id="q-se-${e.id}" type="number" inputmode="decimal" min="0" step="1" data-eq="${e.id}" data-ef="serviceEvery" value="${esc(e.serviceEvery||'')}" placeholder="Off"></label>
       <label class="f" for="q-st-${e.id}"><span>What to do</span><input id="q-st-${e.id}" type="text" data-eq="${e.id}" data-ef="serviceTask" value="${esc(e.serviceTask||'')}" placeholder="e.g. Sharpen blades"></label><span></span></div>`).join('')}
     <button class="btn small ghost" data-act="addEq">Add equipment</button>
-  </section>
-  <section class="card" aria-labelledby="h-data"><h3 id="h-data">Your data</h3>
+  </section>`,
+  data:`<section class="card" aria-labelledby="h-data"><h3 id="h-data">Your data</h3>
     <p style="margin:0;font-weight:600">Your data stays on this phone. We don't collect it.</p>
     <p class="hint">${canSave?'Everything you enter is saved in this browser on this device only. Nothing is sent anywhere.':'This browser is not saving. Copy a backup before you leave.'} To move to another phone, copy a backup here and paste it there.</p>
     <div class="btns"><button class="btn small primary" data-act="saveFile">Save backup file</button><button class="btn small ghost" data-act="copyBackup">Copy backup</button><button class="btn small ghost" data-act="loadSample">Load sample data</button></div>
@@ -1742,7 +1754,40 @@ function vRates(){
     <label class="btn small ghost" for="restore-file" style="text-align:center;cursor:pointer">Restore from a backup file<input id="restore-file" type="file" accept=".json,application/json,text/plain" hidden></label>
     <label class="f" for="restore"><span>Or paste a backup</span><textarea id="restore" placeholder="Paste a backup here"></textarea></label>
     <div class="btns"><button class="btn small ghost" data-act="restore">Restore</button><button class="btn small danger" data-act="wipe" data-armed="">Erase everything</button></div>
-  </section>
+  </section>`
+  };
+}
+const SETUP_STEPS=[
+  {k:'basics',t:'Your business',why:'Your name, business name and the kind of work you do. This sets the job types you pick from.',secs:['acct']},
+  {k:'people',t:()=>isBiz()?'Your crew and pay':'Your pay and helpers',why:'What your time is worth, what you pay helpers, and the profit you aim for. Every quote is checked against these.',secs:['crew','pay']},
+  {k:'vehicle',t:'Your vehicle',why:'Your truck\'s gas mileage and where you buy gas, so drive time is counted right.',secs:['truck','irs']},
+  {k:'overhead',t:'Monthly bills',why:'Insurance, truck payment, phone and other bills you pay no matter what. They get spread over your work hours.',secs:['oh']},
+  {k:'day',t:'A typical day',why:'How many jobs you usually do in a day, and whether you want help ordering your stops.',secs:['route']},
+  {k:'equip',t:'Equipment',why:'What each machine costs you per hour to run, repair and eventually replace.',secs:['eq']},
+  {k:'prices',t:'Standard prices',why:'Flat rates you already charge, like small, medium and large yards. They fill in quotes for you.',secs:['tiers']},
+  {k:'brand',t:'Estimates and invoices',why:'Your logo, phone and how customers pay you. These print on the estimates and invoices you send.',secs:['brand']}
+];
+function setupDone(){return (S.setup&&S.setup.done)||{}}
+function setupPct(){const d=setupDone();return Math.round(SETUP_STEPS.filter(x=>d[x.k]).length/SETUP_STEPS.length*100)}
+function stepTitle(x){return typeof x.t==='function'?x.t():x.t}
+function setupCard(){const pct=setupPct(),d=setupDone();
+  return `<section class="card setup-card" aria-labelledby="h-setup"><header><h3 id="h-setup">Set up your business</h3><b class="num setup-pct">${pct}%</b></header>
+    <div class="meter setup-meter"><b style="width:${pct}%"></b></div>
+    <p class="hint">${pct>=100?'All set. Change anything here whenever your numbers change.':'Until you finish, quotes use starting guesses for the steps that aren\'t checked. You can stop anytime and pick up where you left off.'}</p>
+    <ol class="setup-list">${SETUP_STEPS.map((x,i)=>`<li><button data-act="setupGo" data-i="${i}"><span class="sdot ${d[x.k]?'on':''}">${d[x.k]?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':i+1}</span><span class="st">${esc(stepTitle(x))}</span><span class="sgo">${d[x.k]?'Edit':'Start'}</span></button></li>`).join('')}</ol>
+    ${pct<100?`<button class="btn primary" data-act="setupGo" data-i="${Math.max(0,SETUP_STEPS.findIndex(x=>!d[x.k]))}">${pct?'Continue setup':'Start setup'}</button>`:''}
+  </section>`}
+function vSetup(){const i=Math.min(SETUP_STEPS.length-1,Math.max(0,n((S.ui||{}).setupStep))),x=SETUP_STEPS[i],sec=rSec(),pct=setupPct(),last=i===SETUP_STEPS.length-1;
+  return `<div><div class="eyebrow"><span>Step ${i+1} of ${SETUP_STEPS.length} · ${pct}% set up</span><button class="linkbtn" data-act="setupExit">Save &amp; exit</button></div><h2>${esc(stepTitle(x))}</h2><p class="hint">${esc(x.why)}</p>
+    <div class="meter setup-meter" style="margin-top:12px"><b style="width:${pct}%"></b></div></div>
+    ${x.secs.map(k=>sec[k]).join('')}
+    <div class="setup-nav">${i>0?`<button class="btn ghost" data-act="setupBack">Back</button>`:'<span></span>'}<button class="btn primary" data-act="setupNext">${last?'Save &amp; finish':'Save &amp; next'}</button></div>
+    <button class="btn ghost" data-act="setupExit">Save &amp; exit, finish later</button>
+    <p class="hint" style="text-align:center">Changes save as you type. Anything marked <span class="tag" style="margin:0">guess</span> is our starting estimate.</p>`}
+function vRates(){
+  const sec=rSec();
+  return `<div><h2>Settings</h2><p class="hint">Your business numbers live in setup. Everything else is below.</p></div>
+  ${setupCard()}${sec.look}${sec.texts}${sec.checks}${sec.data}
   <p class="hint" style="text-align:center">Jobwise prototype · working name</p>`;
 }
 
@@ -1867,6 +1912,13 @@ const ACTIONS={
   step(b){const f=b.dataset.f;let v=Math.max(0,Math.round((n(S.draft[f])+n(b.dataset.d))*100)/100);S.draft[f]=v;const inp=document.querySelector(`input[data-f="${f}"]`);if(inp)inp.value=v;save();updateResult()},
   fuelMode(b){const k=b.dataset.k;if(k==='manual'&&S.rates.fuelMode!=='manual')S.rates.fuelPrice=Math.round(gasInfo().price*100)/100;S.rates.fuelMode=k;save();render()},
   custMode(b){const d=S.draft,k=b.dataset.k;d.custMode=k;if(k==='new'&&d.customerId){d.customerId=null;d.client='';d.tier=null}save();render()},
+  setupGo(b){S.ui=S.ui||{};S.ui.setupStep=n(b.dataset.i);save();if(location.hash==='#setup'){resetScroll=true;render()}else location.hash='#setup'},
+  setupNext(){S.setup=S.setup||{done:{}};S.setup.done=S.setup.done||{};const i=n((S.ui||{}).setupStep);S.setup.done[SETUP_STEPS[i].k]=true;
+    if(i>=SETUP_STEPS.length-1){save();location.hash='#rates';toast(setupPct()>=100?'Setup complete. Quotes now use your numbers.':'Saved. '+setupPct()+'% set up.');return}
+    const d=S.setup.done;let nx=SETUP_STEPS.findIndex((x,j)=>j>i&&!d[x.k]);if(nx<0)nx=i+1;S.ui.setupStep=nx;save();resetScroll=true;render()},
+  setupBack(){S.ui.setupStep=Math.max(0,n(S.ui.setupStep)-1);save();resetScroll=true;render()},
+  setupExit(){S.setup=S.setup||{done:{}};S.setup.done=S.setup.done||{};S.setup.done[SETUP_STEPS[n((S.ui||{}).setupStep)].k]=true;save();location.hash='#rates';toast('Saved. '+setupPct()+'% set up. Come back anytime.')},
+  setupLater(){S.ui=S.ui||{};S.ui.setupNag=today();save();render()},
   matMode(b){S.draft.matMode=b.dataset.k;save();render()},
   useSuggested(){const c=compute(S.draft);S.draft.price=Math.max(0,c.suggested-(jobPrice(S.draft)-n(S.draft.price)));const inp=$('#q-price');if(inp)inp.value=S.draft.price;save();updateResult()},
   toResult(){const r=$('#result');if(r)r.scrollIntoView({behavior:'smooth',block:'start'})},
@@ -2032,7 +2084,7 @@ const ACTIONS={
 };
 
 /* ---------- routing ---------- */
-const VIEWS=['today','quote','jobs','clients','money','dashboard','rates'];
+const VIEWS=['today','quote','jobs','clients','money','dashboard','rates','setup'];
 function applyTheme(){const t=S&&S.ui&&S.ui.theme;if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme}
 function defaultView(){return S&&S.account&&S.jobs.some(j=>j.status==='booked'&&j.date===today())?'today':'quote'}
 function route(){const h=location.hash.replace('#','');if(h!=='today')todayPeek=null;view=VIEWS.includes(h)?h:defaultView();closeSheet();resetScroll=true;render()}
