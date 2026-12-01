@@ -63,6 +63,8 @@ html,body{overflow:hidden;overscroll-behavior:none}
 main{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
 @supports (height:100dvh){#app{bottom:auto;height:100dvh}}
 #app{max-height:100%;overflow:hidden}
+@media (display-mode:standalone){#app{bottom:0!important;height:auto!important;max-height:none}}
+.standalone #app{bottom:0!important;height:auto!important;max-height:none}
 main > .wrap{padding-bottom:24px}
 /* opened from the Home Screen inside the Claude viewer: the frame gets no safe-area values, so leave room for the status bar and home bar */
 .ios-full #app{padding-top:max(env(safe-area-inset-top,0px),50px)}
@@ -1093,9 +1095,10 @@ function vQuote(){
     :`<label class="f" for="q-helpers"><span>Helpers besides you <small>($${n(S.rates.helperRate)}/hr each)</small></span>
        <div class="stepper"><button data-act="step" data-f="helpers" data-d="-1" aria-label="One fewer helper">−</button><input id="q-helpers" type="number" inputmode="numeric" min="0" step="1" data-f="helpers" value="${esc(d.helpers)}"><button data-act="step" data-f="helpers" data-d="1" aria-label="One more helper">+</button></div></label>`;
   const cu=d.customerId&&custById(d.customerId);
-  const custBlock=`${(S.customers||[]).length?`<label class="f" for="q-cust"><span>Saved customer</span><select id="q-cust" data-pick-cust="1"><option value="">New customer</option>${S.customers.slice().sort((a,b)=>(a.name||'').localeCompare(b.name||'')).map(c=>`<option value="${c.id}" ${d.customerId===c.id?'selected':''}>${esc(c.name||'Unnamed')}${c.size?' · '+esc(c.size):''}</option>`).join('')}</select></label>`:''}
-    ${cu?`<p class="hint">${[cu.address?esc(cu.address):'',cu.size?'Size: '+esc(cu.size):'',cu.gate?'Gate: '+esc(cu.gate):'',cu.notes?esc(cu.notes):''].filter(Boolean).join(' · ')||'Saved customer'}</p>`
-      :`<label class="f" for="q-client"><span>Customer or address</span><input id="q-client" type="text" data-f="client" value="${esc(d.client)}" placeholder="e.g. Johnson, 412 Elm" autocomplete="off"></label>
+  const cmode=d.customerId?'saved':(d.custMode||'new'), nCust=(S.customers||[]).length;
+  const custSeg=`<div class="seg" role="group" aria-label="New or existing customer">${[['new','New customer'],['saved','Existing customer']].map(([k,l])=>`<button data-act="custMode" data-k="${k}" aria-pressed="${cmode===k}">${l}</button>`).join('')}</div>`;
+  const custBlock=custSeg+(cmode==='saved'&&!nCust?`<p class="hint">No saved customers yet. New customers are saved here when you save a job, or add them in Customers.</p>`:'')+`${cmode==='saved'&&nCust?`<label class="f" for="q-cust"><span>Which customer?</span><select id="q-cust" data-pick-cust="1"><option value="">Pick a customer</option>${S.customers.slice().sort((a,b)=>(a.name||'').localeCompare(b.name||'')).map(c=>`<option value="${c.id}" ${d.customerId===c.id?'selected':''}>${esc(c.name||'Unnamed')}${c.size?' · '+esc(c.size):''}</option>`).join('')}</select></label>`:''}
+    ${cmode==='saved'?(cu?`<p class="hint">${[cu.address?esc(cu.address):'',cu.size?'Size: '+esc(cu.size):'',cu.gate?'Gate: '+esc(cu.gate):'',cu.notes?esc(cu.notes):''].filter(Boolean).join(' · ')||'Saved customer'}</p>`:''):`<label class="f" for="q-client"><span>Customer or address</span><input id="q-client" type="text" data-f="client" value="${esc(d.client)}" placeholder="e.g. Johnson, 412 Elm" autocomplete="off"></label>
       ${d.address?`<p class="hint" style="margin-top:-6px">Address: ${esc(d.address)} <small>(saved with the customer)</small></p>`:''}
       ${adv?`<label class="f" for="q-phone"><span>Mobile number <small>(optional, for texts)</small></span><input id="q-phone" type="tel" data-f="phone" value="${esc(d.phone||'')}" placeholder="(555) 123-4567"></label>`:''}
       <label style="display:flex;gap:10px;align-items:center;font-size:.92rem"><input type="checkbox" id="q-savecust" ${d.saveCust===false?'':'checked'} style="width:20px;height:20px"> Save to Customers when I save this job</label>`}`;
@@ -1879,6 +1882,7 @@ const ACTIONS={
   toggleEquip(b,id){const a=S.draft.equipIds;const i=a.indexOf(id);i<0?a.push(id):a.splice(i,1);b.setAttribute('aria-pressed',i<0);save();updateResult()},
   step(b){const f=b.dataset.f;let v=Math.max(0,Math.round((n(S.draft[f])+n(b.dataset.d))*100)/100);S.draft[f]=v;const inp=document.querySelector(`input[data-f="${f}"]`);if(inp)inp.value=v;save();updateResult()},
   fuelMode(b){const k=b.dataset.k;if(k==='manual'&&S.rates.fuelMode!=='manual')S.rates.fuelPrice=Math.round(gasInfo().price*100)/100;S.rates.fuelMode=k;save();render()},
+  custMode(b){const d=S.draft,k=b.dataset.k;d.custMode=k;if(k==='new'&&d.customerId){d.customerId=null;d.client='';d.tier=null}save();render()},
   matMode(b){S.draft.matMode=b.dataset.k;save();render()},
   useSuggested(){const c=compute(S.draft);S.draft.price=Math.max(0,c.suggested-(jobPrice(S.draft)-n(S.draft.price)));const inp=$('#q-price');if(inp)inp.value=S.draft.price;save();updateResult()},
   toResult(){const r=$('#result');if(r)r.scrollIntoView({behavior:'smooth',block:'start'})},
@@ -1947,7 +1951,7 @@ const ACTIONS={
     Object.entries(dr).forEach(([k,v])=>{c[k]=(k==='fromHomeMin'||k==='fromHomeMiles')?(v===''?'':n(v)):v});
     S.jobs.forEach(j=>{if(j.customerId===c.id&&j.status!=='done'){j.client=c.name;if(c.fromHomeMin!=='')j.fromHomeMin=c.fromHomeMin;if(c.fromHomeMiles!=='')j.fromHomeMiles=c.fromHomeMiles}});
     save();closeSheet();render();toast('Saved '+(c.name||'customer'))},
-  quoteCust(){const c=custById(sheet.id);closeSheet();S.draft=newDraft();save();location.hash='#quote';setTimeout(()=>{const sel=$('#q-cust');if(sel){sel.value=c.id;sel.dispatchEvent(new Event('change',{bubbles:true}))}},50)},
+  quoteCust(){const c=custById(sheet.id);closeSheet();S.draft=newDraft();S.draft.custMode='saved';save();location.hash='#quote';setTimeout(()=>{const sel=$('#q-cust');if(sel){sel.value=c.id;sel.dispatchEvent(new Event('change',{bubbles:true}))}},50)},
   delCust(){if(!sheet.armed){sheet.armed=true;renderSheet();return}const i=S.customers.findIndex(c=>c.id===sheet.id);const [c]=S.customers.splice(i,1);closeSheet();save();render();toast('Deleted '+(c.name||'customer'),()=>{S.customers.splice(i,0,c);save();render()})},
   startTimer(b,id){S.jobs.forEach(j=>{if(j.timerStart&&j.id!==id){j.timerHours=n(j.timerHours)+(Date.now()-new Date(j.timerStart))/3600000;j.timerStart=null}});const j=S.jobs.find(x=>x.id===id);j.timerStart=new Date().toISOString();justFinished=null;S.ui=S.ui||{};S.ui.tpHidden=false;save();render();toast('Timer started')},
   stopTimer(b,id){const j=S.jobs.find(x=>x.id===id);if(!j||!j.timerStart)return;j.timerHours=n(j.timerHours)+(Date.now()-new Date(j.timerStart))/3600000;j.timerStart=null;save();render();toast('Stopped at '+hrs(Math.round(j.timerHours*100)/100)+'. Mark the job done to use it.')},
@@ -2048,6 +2052,7 @@ const VIEWS=['today','quote','jobs','clients','money','dashboard','rates'];
 function applyTheme(){const t=S&&S.ui&&S.ui.theme;if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme}
 function defaultView(){return S&&S.account&&S.jobs.some(j=>j.status==='booked'&&j.date===today())?'today':'quote'}
 function route(){const h=location.hash.replace('#','');if(h!=='today')todayPeek=null;view=VIEWS.includes(h)?h:defaultView();closeSheet();resetScroll=true;render()}
+try{if(navigator.standalone)document.documentElement.classList.add('standalone')}catch(e){}
 try{if(window.self!==window.top&&/iPhone|iPad/.test(navigator.userAgent)){const chk=()=>document.documentElement.classList.toggle('ios-full',window.innerHeight>=screen.height-2);chk();window.addEventListener('resize',chk)}}catch(e){}
 window.addEventListener('hashchange',route);
 /* swipe left/right: on the Today job card it browses today's stops; elsewhere it moves between tabs */
