@@ -484,6 +484,56 @@ details.fold[open]>summary::after{content:"▲"}
   @keyframes tpBeat{0%,100%{transform:scale(1)}15%{transform:scale(1.025)}}
 }
 @media (prefers-reduced-motion:reduce){#tp,#tp-scrim{transition:none}.tp-ring .bar{transition:none}}
+
+/* ===== Review fixes (Dec 2): sunlight, gloves, one voice ===== */
+:root{--field:#747E78;--warn:#7A5408;--lbl:.875rem}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--field:#68736D;--warn:#E2B452}}
+:root[data-theme="dark"]{--field:#68736D;--warn:#E2B452}
+/* 1 field and chip borders you can see outdoors (3:1 or better) */
+input[type=text],input[type=tel],input[type=email],input[type=number],input[type=date],input:not([type]),select,textarea{border-color:var(--field)}
+.chip,.btn.small.ghost,.adv-toggle{border-color:var(--field)!important}
+.chip[aria-pressed="true"]{border-color:var(--ink)!important}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+/* 4 bigger labels, tab names and small print */
+label.f{font-family:var(--body);font-stretch:100%;font-size:1rem;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink)}
+label.f > span small{font-size:.9rem;color:var(--muted)}
+.banner button{min-height:44px}
+.banner{row-gap:0}
+.qclear{text-decoration:underline!important;text-underline-offset:3px}
+h3{font-size:var(--lbl);letter-spacing:.08em}
+.brand{font-size:.875rem;letter-spacing:.06em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs a{font-size:.8125rem}
+.kv small,.band .r2{font-size:.95rem}
+.hint{font-size:.95rem}
+.eyebrow{font-size:.85rem!important;letter-spacing:.08em!important}
+#q-hours-w{margin-top:6px;text-transform:none;letter-spacing:0;font-family:var(--body);font-weight:400;font-size:.95rem;color:var(--muted)}
+.stepper input{text-align:center;font-size:1.15rem}
+/* 10 the save-customer checkbox matches the app */
+.savecust{display:flex;gap:12px;align-items:center;font-size:1rem;min-height:44px;cursor:pointer}
+.savecust input,.chk input{width:24px;height:24px;accent-color:var(--ink);flex:none}
+/* 3 the band: light and one line before a price; tucked away while the answer card is on screen */
+.band.none{background:var(--raise);color:var(--ink);border-top:1.5px solid var(--field)}
+.band.none .word{font-size:1.15rem;font-stretch:112%}
+.band.none .keep{font-size:1.15rem;color:var(--muted)}
+.vbar{transition:transform .22s ease,opacity .22s ease}
+.vbar.away{transform:translateY(100%);opacity:0;pointer-events:none}
+.band .use{font-weight:800;text-decoration:underline;text-underline-offset:3px;padding:6px 0;margin:-6px 0}
+/* 8 one solid button; Clear set apart */
+.qbtns{display:flex;flex-direction:column;gap:10px}
+.qrow{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}
+.qclear{align-self:center;min-height:44px;padding:0 12px;color:var(--muted)!important;margin-top:6px}
+/* 11 one link color, one Quote tab color */
+.banner button,.banner a{color:var(--pine)}
+.tabs a.q[aria-current="page"] .ico{background:var(--ink);color:var(--bg)}
+.tabs a.q[aria-current="page"] .ico::after{display:block;bottom:-7px}
+.linkbtn{min-height:44px;display:inline-flex;align-items:center}
+/* 2 timer bar on other screens: one big target back to Today */
+.banner.timerbar{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--good-bg);color:var(--good);text-decoration:none;min-height:56px}
+.banner.timerbar .go{font-weight:700;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+/* 12 matching buttons on the Today card */
+.now-card .btn.ghost{border-color:var(--ink)!important;min-height:50px}
+@media (prefers-reduced-motion:reduce){.vbar{transition:none}}
 </style>
 
 <div id="app"></div>
@@ -682,7 +732,8 @@ function sampleState(){
     J({client:'Patel',type:'Mulch & beds',price:1200,hours:7,driveMin:10,miles:4,crewIds:all,equipIds:beds,materials:380,status:'done',doneDate:daysAgo(11),actual:{hours:6.5,driveMin:10,miles:4,materials:410,dump:0}}),
     J({client:'Kowalski',type:'Trimming & hedges',price:300,hours:3,driveMin:10,miles:4,crewIds:owners,equipIds:hedge,dump:25,status:'done',doneDate:daysAgo(11),actual:{hours:3.5,driveMin:10,miles:4,materials:0,dump:25}}),
     J({client:'Garcia',type:'Mowing',freq:'weekly',fromHomeMin:20,fromHomeMiles:11,price:35,hours:.5,driveMin:0,miles:0,crewIds:solo,equipIds:mow,status:'booked',date:daysAgo(0),order:0}),
-    J({client:'Whitfield',type:'Mowing',freq:'biweekly',fromHomeMin:18,fromHomeMiles:10,price:60,hours:1,driveMin:6,miles:2,crewIds:solo,equipIds:mow,status:'booked',date:daysAgo(0),order:1}),
+    J({client:'Whitfield',type:'Mowing',freq:'biweekly',fromHomeMin:18,fromHomeMiles:10,price:75,hours:1,driveMin:6,miles:2,crewIds:solo,equipIds:mow,status:'booked',date:daysAgo(0),order:1}),
+    J({client:'Okafor',type:'Trimming & hedges',fromHomeMin:15,fromHomeMiles:8,price:70,hours:1.5,driveMin:7,miles:3,crewIds:solo,equipIds:hedge,status:'booked',date:daysAgo(0),order:2}),
     J({client:'Brooks HOA',type:'Leaf removal',price:900,hours:8,driveMin:10,miles:4,crewIds:all,equipIds:[E[3].id,E[0].id,E[5].id],dump:90,status:'booked',date:daysAgo(-2),order:0}),
     J({client:'Henderson (Oak St)',type:'Mowing',freq:'weekly',price:45,hours:.75,driveMin:8,miles:3,crewIds:solo,equipIds:mow,status:'booked',date:daysAgo(-2),order:1}),
     J({client:'Nguyen',type:'Planting',price:650,hours:5,driveMin:12,miles:5,crewIds:owners,equipIds:[E[5].id],materials:260,matMode:'billed',matMarkup:15,status:'quoted'}),
@@ -718,7 +769,9 @@ function sampleState(){
   st.jobs.forEach(j=>{const k=j.client;if(!seen[k]){seen[k]={id:uid(),name:k,address:addr[k]||'',size:sizes[k]||'',fromHomeMin:j.fromHomeMin,fromHomeMiles:j.fromHomeMiles,gate:gates[k]||'',notes:notesC[k]||'',phone:'(512) 555-01'+String(10+st.customers.length).slice(-2)};st.customers.push(seen[k])}j.customerId=seen[k].id});
   E[0].serviceEvery=25;E[0].serviceTask='Sharpen blades';E[2].serviceEvery=50;E[2].serviceTask='Replace line and air filter';E[4].serviceEvery=40;E[4].serviceTask='Clean and oil blades';
   st.rates.irsRate=0.725;
-  st.draft=newDraft();
+  // sample prices show a mix of results (real users keep their own standard prices)
+  st.priceTiers.Mowing.forEach((t,i)=>{t.price=[35,50,75][i]});
+  st.draft=Object.assign(newDraft(),{crewIds:solo,hours:.75,driveMin:8,miles:3});
   return st;
 }
 
@@ -732,7 +785,6 @@ function render(){
   app.innerHTML=`
   <header class="top"><div class="wrap">
     <div class="brand">${ICON.logo}<span>${esc(S.account.bizName||'Jobwise')}</span></div>
-    <span class="acct">${isBiz()?'Small business':'Individual'}</span>
     <a href="#rates" class="gear" aria-label="Settings" ${view==='rates'||view==='setup'?'aria-current="page"':''}>${ICON.rates}</a>
   </div></header>
   <main id="main"><div class="wrap"><div class="view" id="view"></div></div></main>
@@ -744,7 +796,7 @@ function render(){
   let top='';
   if(S.sample)top+=`<div class="banner"><span>You're looking at sample data.</span><button data-act="startFresh">Set up my own business</button></div>`;
   const running=S.jobs.find(j=>j.timerStart);
-  if(running)top+=`<div class="banner" style="background:var(--good-bg);color:var(--good)"><span>Timer running · <b>${esc(running.client||'Job')}</b> · <span class="num" data-timer="${running.id}">${fmtElapsed(running)}</span></span><button data-act="stopTimer" data-id="${running.id}">Stop</button></div>`;
+  if(running&&view!=='today')top+=`<a class="banner timerbar" href="#today"><span>Timer running · <b>${esc(running.client||'Job')}</b> · <span class="num" data-timer="${running.id}">${fmtElapsed(running)}</span></span><span class="go">Back to timer</span></a>`;
   if(view==='today'&&!S.sample&&setupPct()<100&&!((S.ui||{}).setupNag&&(S.ui.setupNag>daysAgo(7))))top+=`<div class="banner"><span>Your quotes still use some guessed numbers. Business setup is ${setupPct()}% done.</span><span style="display:flex;gap:14px"><button data-act="setupGo" data-i="${Math.max(0,SETUP_STEPS.findIndex(x=>!setupDone()[x.k]))}">Finish setup</button><button data-act="setupLater">Later</button></span></div>`;
   if(view==='jobs'){const due=maintList().filter(m=>m.state==='due');if(due.length)top+=`<div class="banner"><span>Maintenance due: ${due.map(m=>esc(m.e.name)+' ('+esc(m.e.serviceTask||'service')+')').join(', ')}</span><button onclick="location.hash='#dashboard'">See</button></div>`}
   if(!S.sample&&S.jobs.length>=3&&(!S.lastBackup||S.lastBackup<daysAgo(7)))top+=`<div class="banner"><span>${S.lastBackup?'Your last backup was '+shortDate(S.lastBackup)+'.':'You haven\'t saved a backup yet.'} Keep one on your phone in case the app clears its data.</span><button data-act="saveFile">Save backup file</button></div>`;
@@ -1049,7 +1101,7 @@ function vToday(){
       <div class="facts"><div><b>${list.length}</b><span>stop${list.length===1?'':'s'} · ${done.length} done</span></div><div><b>${hrs(onH)}</b><span>on site</span></div><div><b>${Math.round(mi)} mi</b><span>driving</span></div><div><b>${m0(billed)}</b><span>billed</span></div></div></div>`:''}`;
   const routeList=()=>list.length?`<div class="card" style="border-top:0;padding-top:4px"><header><h3>Day plan</h3><a class="linkbtn" href="#jobs">All jobs</a></header>
     <ol class="route">${list.map((x,k)=>{const cx=comps[k],dn=x.status==='done',now=x===booked[0];return `<li class="${dn?'done':''}"><button class="stopno ${dn?'done':now?'now':''}" data-act="peekStop" data-i="${k}" aria-label="Show ${esc(x.client||'stop')}">${dn?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':k+1}</button>
-      <div><div class="when">${k===0?'From home':''}${k===list.length-1?(k===0?' · ':'')+'then home':''}${now?(k===0||k===list.length-1?' · ':'')+'next':''}</div><div class="who">${esc(x.client||'Job')}</div><div class="what">${esc(workLabel(x))} · ${hrs(dn&&x.actual?n(x.actual.hours):jobHours(x))}</div></div>
+      <div><div class="when">${k===0?'From home':''}${k===list.length-1?(k===0?' · ':'')+'then home':''}${now?(k===0||k===list.length-1?' · ':'')+(x.timerStart||n(x.timerHours)>0?'on site now':'next'):''}</div><div class="who">${esc(x.client||'Job')}</div><div class="what">${esc(workLabel(x))} · ${hrs(dn&&x.actual?n(x.actual.hours):jobHours(x))}</div></div>
       <div class="amt">${m0(cx.price)}<br><span class="vtag ${cx.verdict}">${VERDICT[cx.verdict]}</span></div></li>`}).join('')}</ol>
     <button class="btn ghost" data-act="sharePlan" data-day="${d}">Share day plan</button><p class="hint">Sends a plain-text list your crew can read anywhere.</p></div>`:'';
   const fin=justFinished&&S.jobs.find(x=>x.id===justFinished);
@@ -1084,7 +1136,7 @@ function vToday(){
   return head+finCard+`<section class="card now-card">
     <div class="eyebrow"><span>${peekJ?(j.status==='done'?'Done':'Later today'):onSite?'On site now':'Next stop'} · ${idx+1} of ${list.length}</span>${onSite?`<i class="live ${j.timerStart?'':'paused'}">${j.timerStart?'Running':'Paused'}</i>`:!peekJ&&booked.length>1?`<button class="linkbtn" data-act="skipToday" data-id="${j.id}">Do later</button>`:''}</div>
     <div><div class="who">${esc(j.client||'Job')}</div><div class="what">${esc(workLabel(j))}${addr&&addr!==j.client?' · '+esc(addr):''}</div></div>
-    ${!onSite?`<div class="kv"><div><b class="num">${dMin===''||dMin==null?'?':esc(dMin)+' min'}</b><small>Drive from ${esc(prevName)}${dMi?' · '+esc(dMi)+' mi':''}</small></div><div><b class="num">${m0(c.basePrice)}</b><small>${esc(workLabel(j))}${tier?' · '+esc(tier):''}</small></div></div>
+    ${!onSite?`<div class="kv"><div><b class="num">${dMin===''||dMin==null?'?':esc(dMin)+' min'}</b><small>From ${esc(prevName)}${dMi?' · '+esc(dMi)+' mi':''}</small></div><div><b class="num">${m0(c.basePrice)}</b><small>Price${tier?' · '+esc(tier)+' yard':''}</small></div></div>
       ${!peekJ?`<button class="btn big primary" data-act="startTimer" data-id="${j.id}">Start job</button>`:''}
       ${!peekJ?textBtn('onway',j,null,'Text: on my way ('+((firstOfDay?n(j.fromHomeMin):n(j.driveMin))||'?')+' min)',{min:(firstOfDay?n(j.fromHomeMin):n(j.driveMin))||15}):''}
       ${addr?`<a class="btn ghost" href="${mapsUrl(addr)}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">Directions in Maps</a>`:''}`:
@@ -1103,6 +1155,11 @@ function vToday(){
 }
 
 /* ---------- Quote ---------- */
+function parseHours(v){v=String(v||'').toLowerCase().trim();if(!v)return null;let m;
+  if((m=v.match(/^(\d+):(\d{1,2})$/)))return +m[1]+ +m[2]/60;
+  const h=v.match(/(\d*\.?\d+)\s*h/),mi=v.match(/(\d+)\s*m/);
+  if(h||mi)return Math.round(((h?+h[1]:0)+(mi?+mi[1]/60:0))*100)/100;
+  if(/^\d*\.?\d+$/.test(v))return +v;return null}
 function moneyInput(id,f,val,ph){return `<div class="money"><input id="${id}" type="number" inputmode="decimal" min="0" step="any" data-f="${f}" value="${esc(val)}" placeholder="${ph||'0'}"></div>`}
 function quoteAdv(){return !!(S.ui&&S.ui.quoteAdv)}
 function vQuote(){
@@ -1119,12 +1176,12 @@ function vQuote(){
     ${cmode==='saved'?(cu?`<p class="hint">${[cu.address?esc(cu.address):'',cu.size?'Size: '+esc(cu.size):'',cu.gate?'Gate: '+esc(cu.gate):'',cu.notes?esc(cu.notes):''].filter(Boolean).join(' · ')||'Saved customer'}</p>`:''):`<label class="f" for="q-client"><span>Customer or address</span><input id="q-client" type="text" data-f="client" value="${esc(d.client)}" placeholder="e.g. Johnson, 412 Elm" autocomplete="off"></label>
       ${d.address?`<p class="hint" style="margin-top:-6px">Address: ${esc(d.address)} <small>(saved with the customer)</small></p>`:''}
       ${adv?`<label class="f" for="q-phone"><span>Mobile number <small>(optional, for texts)</small></span><input id="q-phone" type="tel" data-f="phone" value="${esc(d.phone||'')}" placeholder="(555) 123-4567"></label>`:''}
-      <label style="display:flex;gap:10px;align-items:center;font-size:.92rem"><input type="checkbox" id="q-savecust" ${d.saveCust===false?'':'checked'} style="width:20px;height:20px"> Save to Customers when I save this job</label>`}`;
+      <label class="savecust"><input type="checkbox" id="q-savecust" ${d.saveCust===false?'':'checked'}> Save to Customers when I save this job</label>`}`;
   const typeSel=`<label class="f" for="q-type"><span>Type of work</span><select id="q-type" data-f="type">${(jobTypes().includes(d.type)?jobTypes():[d.type].concat(jobTypes())).map(t=>`<option ${t===d.type?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
   const hoursF=`<label class="f" for="q-hours"><span>${(d.extras||[]).length?'Time for '+esc(d.type):'Time on the job'}</span>
-      <div class="stepper"><button data-act="step" data-f="hours" data-d="-0.25" aria-label="Less time">−</button><input id="q-hours" type="number" inputmode="decimal" min="0" step="0.25" data-f="hours" value="${esc(d.hours)}"><button data-act="step" data-f="hours" data-d="0.25" aria-label="More time">+</button></div><small class="hint" id="q-hours-w" style="margin-top:4px">${hrs(d.hours)} · each tap is 15 min</small></label>`;
+      <div class="stepper"><button data-act="step" data-f="hours" data-d="-0.25" aria-label="Less time">−</button><input id="q-hours" type="text" inputmode="text" autocomplete="off" data-hours="1" value="${esc(hrs(d.hours))}" aria-describedby="q-hours-w"><button data-act="step" data-f="hours" data-d="0.25" aria-label="More time">+</button></div><small class="hint" id="q-hours-w">Each tap is 15 minutes. You can also type it, like 1:30.</small></label>`;
   const homeF=`<div class="row">
-      <label class="f" for="q-hmin"><span>Drive from home <small>(min)</small></span><input id="q-hmin" type="number" inputmode="numeric" min="0" step="5" data-f="fromHomeMin" value="${esc(d.fromHomeMin==null?'':d.fromHomeMin)}" placeholder="e.g. 25"></label>
+      <label class="f" for="q-hmin"><span>Minutes from home</span><input id="q-hmin" type="number" inputmode="numeric" min="0" step="5" data-f="fromHomeMin" value="${esc(d.fromHomeMin==null?'':d.fromHomeMin)}" placeholder="e.g. 25"></label>
       <label class="f" for="q-hmi"><span>Miles from home</span><input id="q-hmi" type="number" inputmode="decimal" min="0" step="1" data-f="fromHomeMiles" value="${esc(d.fromHomeMiles==null?'':d.fromHomeMiles)}" placeholder="e.g. 15"></label>
     </div>`;
   const priceF=`<div id="tiers"></div>
@@ -1135,8 +1192,8 @@ function vQuote(){
     ${svcHtml(d)}
     ${crewHtml}
     <div class="row">
-      <label class="f" for="q-drive"><span>Drive from last stop <small>(min)</small></span><input id="q-drive" type="number" inputmode="numeric" min="0" step="5" data-f="driveMin" value="${esc(d.driveMin)}"></label>
-      <label class="f" for="q-miles"><span>Miles <small>(from last stop)</small></span><input id="q-miles" type="number" inputmode="decimal" min="0" step="1" data-f="miles" value="${esc(d.miles)}"></label>
+      <label class="f" for="q-drive"><span>Minutes from last stop</span><input id="q-drive" type="number" inputmode="numeric" min="0" step="5" data-f="driveMin" value="${esc(d.driveMin)}"></label>
+      <label class="f" for="q-miles"><span>Miles from last stop</span><input id="q-miles" type="number" inputmode="decimal" min="0" step="1" data-f="miles" value="${esc(d.miles)}"></label>
     </div>
     <label class="f" for="q-date"><span>Day <small>(optional)</small></span><span class="datewrap" data-empty="${d.date?'':'1'}"><input id="q-date" type="date" data-f="date" value="${esc(d.date||'')}"></span></label>
     <p class="hint" id="q-routehint"></p>
@@ -1168,11 +1225,11 @@ function vQuote(){
   </section>
   <button class="btn ghost adv-toggle" data-act="toggleAdv" aria-expanded="${adv}">${adv?'Hide details ▲':'More details ▼'}<small>${adv?'Back to the basics':'Crew, how often, more services, materials, rentals, day'}</small></button>
   ${adv?advCards:''}
-  <div class="btns">
-    <button class="btn primary" data-act="saveJob" data-status="${editing?editing.status:'quoted'}">${editing?'Save changes':'Save as quote'}</button>
-    ${editing?'':'<button class="btn amber" data-act="saveJob" data-status="booked">Booked it</button>'}
-    <button class="btn ghost" data-act="estimateDraft">Send estimate</button>
-    <button class="btn ghost" data-act="clearDraft">${editing?'Cancel':'Clear'}</button>
+  <div class="qbtns">
+    <button class="btn primary big" data-act="saveJob" data-status="${editing?editing.status:'quoted'}">${editing?'Save changes':'Save as quote'}</button>
+    <div class="qrow">${editing?'':'<button class="btn ghost" data-act="saveJob" data-status="booked">Booked it</button>'}
+    <button class="btn ghost" data-act="estimateDraft">Send estimate</button></div>
+    <button class="linkbtn qclear" data-act="clearDraft">${editing?'Cancel changes':'Clear this quote'}</button>
   </div>`;
 }
 function assumeText(d,c){
@@ -1232,7 +1289,6 @@ function routeHint(c){const rc=rCfg();
 function updateResult(){
   const d=S.draft, c=compute(d), r=S.rates;
   const rh=$('#q-routehint');if(rh)rh.textContent=routeHint(c);
-  const hw=$('#q-hours-w');if(hw)hw.textContent=hrs(d.hours)+' · each tap is 15 min';
   const tb=$('#tiers'),tl=tiersFor(d.type);
   if(tb)tb.innerHTML=tl.length?`<label class="f"><span>Standard prices for ${esc(d.type)} <small>(tap to use)</small></span></label><div class="chips" style="margin-top:6px">${tl.map(t=>{const tc=compute(Object.assign({},d,{price:t.price,hours:n(t.hours)>0?t.hours:d.hours}));return `<button class="chip" data-act="useTier" data-id="${t.id}" aria-pressed="${d.tier===t.id}">${esc(t.name)} ${m0(n(t.price))} <small class="${tc.profit>=0?'':'neg'}">${tc.profit>=0?'+':''}${m0(tc.profit)}</small></button>`}).join('')}</div><p class="hint" style="margin-top:6px">The small number is profit at that size, with this job's drive and crew.</p>`:'';
   const box=$('#result'), bar=$('#vbar');
@@ -1241,10 +1297,10 @@ function updateResult(){
   if(c.verdict==='none'){
     headline=`<div class="verdict none"><span class="lbl">Enter a price</span><span>This job costs you about <b class="num">${m0(c.total)}</b>. To hit your ${pct(r.target)} target, charge <b class="num">${m0(c.suggested)}</b>.</span></div>`;
   }else{
-    headline=`<div class="verdict ${c.verdict}"><span class="lbl">${VERDICT[c.verdict]}</span><span class="big num">${m0(c.profit)} profit</span><span>${pct(c.margin)} margin · your target is ${pct(r.target)}</span></div>`;
+    headline=`<div class="verdict ${c.verdict}"><span class="lbl">${VERDICT[c.verdict]}</span><span class="big num">${c.profit>=0?m0(c.profit)+' profit':m0(-c.profit)+' loss'}</span><span>${pct(c.margin)} margin · your target is ${pct(r.target)}</span></div>`;
   }
   const kv=[];
-  if(c.ownerPerHour!=null&&c.price>0)kv.push(`<div><b class="num">${m0(c.ownerPerHour)}/hr</b><small>What ${isBiz()?'each owner':'your time'} really earns, drive time included</small></div>`);
+  if(c.ownerPerHour!=null&&c.price>0&&c.profit>=0)kv.push(`<div><b class="num">${m0(c.ownerPerHour)}/hr</b><small>What ${isBiz()?'each owner':'your time'} really earns, drive time included</small></div>`);
   kv.push(`<div><b class="num">${m0(c.suggested)}</b><small>Price for a ${pct(r.target)} margin</small></div>`);
   if(fq.pm&&c.price>0)kv.push(`<div><b class="num">${m0(c.profit*fq.pm)}</b><small>Profit per month (${fq.label.toLowerCase()})</small></div>`);
   if(c.clock>0)kv.push(`<div><b class="num">${pct((c.drive+c.commute)/c.clock*100)}</b><small>Of the clock spent driving</small></div>`);
@@ -1255,10 +1311,18 @@ function updateResult(){
   if(bar){
     const word={good:'Worth it',thin:'Thin',bad:'Losing money',none:'Enter a price'}[c.verdict];
     bar.innerHTML=`<button class="band ${c.verdict}" data-act="${c.verdict!=='none'&&c.verdict!=='good'?'useSuggested':'toResult'}" role="status" aria-live="polite">
-      <span class="r1"><span class="word">${word}</span><span class="keep">${c.verdict==='none'?'Costs you '+m0(c.total):(c.profit>=0?'You keep ':'Short ')+m0(Math.abs(c.profit))}</span></span>
-      <span class="r2"><span>${c.verdict==='none'?'Charge '+m0(c.suggested)+' for a '+pct(r.target)+' margin':(c.ownerPerHour!=null?m0(Math.max(0,c.ownerPerHour))+'/hr for you · ':'')+pct(c.margin)+' margin'}</span>${c.verdict==='thin'||c.verdict==='bad'?`<u>Use ${m0(c.suggested)}</u>`:c.verdict==='good'?'<span>At target</span>':''}</span></button>`;
+      ${c.verdict==='none'?`<span class="r1"><span class="word">Costs you ${m0(c.total)}</span><span class="keep">Charge ${m0(c.suggested)}</span></span>`:
+      `<span class="r1"><span class="word">${word}</span><span class="keep">${c.profit>=0?m0(c.profit)+' profit':m0(-c.profit)+' loss'}</span></span>
+      <span class="r2"><span>${pct(c.margin)} margin · target ${pct(r.target)}</span>${c.verdict==='thin'||c.verdict==='bad'?`<span class="use">Use ${m0(c.suggested)}</span>`:''}</span>`}</button>`;
+    watchResult();
   }
 }
+
+/* hide the pinned band while the answer card itself is on screen, so the verdict shows once */
+let resultObs=null;
+function watchResult(){const r=$('#result'),bar=document.querySelector('.vbar'),mn=$('#main');if(!r||!bar||!('IntersectionObserver' in window))return;
+  if(resultObs&&resultObs._t===r)return;if(resultObs)resultObs.disconnect();
+  resultObs=new IntersectionObserver(es=>{es.forEach(e=>bar.classList.toggle('away',e.isIntersecting))},{root:mn,threshold:0.35});resultObs._t=r;resultObs.observe(r)}
 
 /* ---------- Jobs ---------- */
 function vJobs(){
@@ -1884,6 +1948,7 @@ document.addEventListener('input',e=>{
   const t=e.target, d=t.dataset;
   if(d.paste){if(sheet)sheet.text=t.value;pastePreview();return}
   if(d.f==='date'){const w=t.closest('.datewrap');if(w)w.dataset.empty=t.value?'':'1'}
+  if(d.hours&&S&&S.draft){const h=parseHours(t.value);if(h!=null){S.draft.hours=h;S.draft.tier=null;save();updateResult()}return}
   if(d.f!=null&&S&&S.draft){
     if(d.f==='price'||d.f==='hours')S.draft.tier=null;
     S.draft[d.f]=(t.type==='number')?t.value:t.value;
@@ -1911,6 +1976,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
   const t=e.target;
+  if(t.dataset.hours&&S&&S.draft){t.value=hrs(S.draft.hours)}
   if(t.dataset.f==='freq'||t.dataset.f==='type'){render()}
   if(t.id==='logo-file'&&t.files&&t.files[0]){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,480/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);S.brand=S.brand||{};S.brand.logo=cv.toDataURL('image/png');save();render();toast('Logo saved on this phone')};im.onerror=()=>toast('That picture couldn\'t be read');im.src=String(fr.result)};fr.readAsDataURL(t.files[0]);t.value=''}
   if((t.id==='restore-file'||t.id==='ob-restore')&&t.files&&t.files[0]){const fr=new FileReader();fr.onload=()=>applyRestore(String(fr.result));fr.readAsText(t.files[0]);t.value=''}
@@ -1930,12 +1996,12 @@ document.addEventListener('click',e=>{
   const A=ACTIONS[act];if(A){e.preventDefault&&b.tagName!=='INPUT'&&e.preventDefault();A(b,id)}
 });
 const ACTIONS={
-  useTier(b,id){const t=tiersFor(S.draft.type).find(x=>x.id===id);if(!t)return;S.draft.tier=id;S.draft.price=n(t.price);if(n(t.hours)>0)S.draft.hours=n(t.hours);const pi=$('#q-price');if(pi)pi.value=S.draft.price;const hi=$('#q-hours');if(hi)hi.value=S.draft.hours;save();updateResult()},
+  useTier(b,id){const t=tiersFor(S.draft.type).find(x=>x.id===id);if(!t)return;S.draft.tier=id;S.draft.price=n(t.price);if(n(t.hours)>0)S.draft.hours=n(t.hours);const pi=$('#q-price');if(pi)pi.value=S.draft.price;const hi=$('#q-hours');if(hi)hi.value=hrs(S.draft.hours);save();updateResult()},
   addTier(){const t=$('#tier-type').value;S.priceTiers=S.priceTiers||{};(S.priceTiers[t]=S.priceTiers[t]||[]).push({id:uid(),name:'',price:0,hours:0});save();render();const ins=document.querySelectorAll(`[data-tier-type="${CSS.escape(t)}"][data-tf="name"]`);if(ins.length)ins[ins.length-1].focus()},
   delTier(b){const t=b.dataset.t;const arr=S.priceTiers[t];const i=arr.findIndex(x=>x.id===b.dataset.id);const [x]=arr.splice(i,1);if(!arr.length)delete S.priceTiers[t];save();render();toast('Removed '+(x.name||'price'),()=>{(S.priceTiers[t]=S.priceTiers[t]||[]).splice(i,0,x);save();render()})},
   toggleCrew(b,id){const a=S.draft.crewIds;const i=a.indexOf(id);i<0?a.push(id):a.splice(i,1);b.setAttribute('aria-pressed',i<0);save();updateResult()},
   toggleEquip(b,id){const a=S.draft.equipIds;const i=a.indexOf(id);i<0?a.push(id):a.splice(i,1);b.setAttribute('aria-pressed',i<0);save();updateResult()},
-  step(b){const f=b.dataset.f;let v=Math.max(0,Math.round((n(S.draft[f])+n(b.dataset.d))*100)/100);S.draft[f]=v;const inp=document.querySelector(`input[data-f="${f}"]`);if(inp)inp.value=v;save();updateResult()},
+  step(b){const f=b.dataset.f;let v=Math.max(0,Math.round((n(S.draft[f])+n(b.dataset.d))*100)/100);S.draft[f]=v;const inp=document.querySelector(f==='hours'?'#q-hours':`input[data-f="${f}"]`);if(inp)inp.value=f==='hours'?hrs(v):v;save();updateResult()},
   fuelMode(b){const k=b.dataset.k;if(k==='manual'&&S.rates.fuelMode!=='manual')S.rates.fuelPrice=Math.round(gasInfo().price*100)/100;S.rates.fuelMode=k;save();render()},
   custMode(b){const d=S.draft,k=b.dataset.k;d.custMode=k;if(k==='new'&&d.customerId){d.customerId=null;d.client='';d.tier=null}save();render()},
   setupGo(b){S.ui=S.ui||{};S.ui.setupStep=n(b.dataset.i);save();if(location.hash==='#setup'){resetScroll=true;render()}else location.hash='#setup'},
